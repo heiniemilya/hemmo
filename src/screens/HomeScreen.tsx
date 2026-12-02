@@ -7,6 +7,7 @@ import { getDatabase, onValue, ref, update } from 'firebase/database';
 import { app } from '../../firebaseConfig';
 import { useNavigation } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
+import { scheduleTaskReminders } from '../utils/notificationUtils';
 
 const db = getDatabase(app);
 
@@ -98,11 +99,17 @@ export default function HomeScreen() {
     onValue(ref(db, '/tasks'), (snapshot) => {
       const data = snapshot.val();
       if (data) {
-        const allTasks = Object.entries(data).map(([key, value]) => ({ id: key , ...(value as object), })) as Task[];
+        const allTasks = Object.entries(data).map(([key, value]) => ({ 
+          id: key , 
+          ...(value as object), 
+        })) as Task[];
         // Suodatetaan valmiit pois listasta
-        setTasks(allTasks.filter((task) => !task.isDone));
+        const activeTasks = allTasks.filter((task) => !task.isDone);
+        setTasks(activeTasks);
+        scheduleTaskReminders(activeTasks); // Muistutuksen päivittäminen
       } else {
         setTasks([]);
+        scheduleTaskReminders([]); 
       }
     });
   }, []);
