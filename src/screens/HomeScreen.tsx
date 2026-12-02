@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { getDatabase, onValue, ref, update } from 'firebase/database';
 import { app } from '../../firebaseConfig';
 import { useNavigation } from '@react-navigation/native';
+import * as Haptics from 'expo-haptics';
 
 const db = getDatabase(app);
 
@@ -63,7 +64,9 @@ const TaskCard = ({ item }: { item: Task }) => {
         <TouchableOpacity style={[styles.iconButton, { borderLeftColor: due.borderColor }]} onPress={() => handleEdit(item)}>
           <FontAwesome6 name="gear" size={20} color={due.textDark} padding={4} />
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.iconButton, { borderLeftColor: due.borderColor }]} onPress={() => handleMarkDone(item)}>
+        <TouchableOpacity style={[styles.iconButton, { borderLeftColor: due.borderColor }]} onPress={() => (handleMarkDone(item), Haptics.notificationAsync(
+                Haptics.NotificationFeedbackType.Warning
+              ))}>
           <FontAwesome name="check" size={28} color={due.textDark} />
         </TouchableOpacity>
       </View>

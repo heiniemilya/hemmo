@@ -6,6 +6,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { TimeUnit, TimeUnits, toIntervalDays } from '../utils/taskUtils';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import * as Haptics from 'expo-haptics';
 
 const db = getDatabase(app);
 
@@ -66,22 +67,9 @@ export default function EditTaskScreen() {
 
     // Tietojen vienti tietokantaan
     update(ref(db, `/tasks/${task.id}`), taskToUpdate);
-    
-    // Lomakkeen tyhjennys
-    setTitle('');
-    setCategory('');
-    setNextDueDate(new Date());
-    setIsRepeating(true);
-    setIntervalNum('1');
-    setTimeUnit('days');
 
-    // Ilmoitus tallentamisen onnistumisesta
-    Alert.alert('Valmis', 'Tehtävä päivitetty', [
-      {
-        text: 'OK',
-        onPress: () => navigation.navigate(from || 'Home'),
-      },
-    ]);
+    // Siirtyminen takaisin edelliselle sivulle
+    navigation.navigate(from || 'Home');
   }
 
   ////// Peruutus ////////
@@ -119,7 +107,9 @@ export default function EditTaskScreen() {
   return (
     // Lomake
     <View style={styles.container}>
-        <TouchableOpacity style={[styles.delete ]} onPress={handleDelete}>
+        <TouchableOpacity style={[styles.delete ]} onPress={() => (handleDelete(), Haptics.notificationAsync(
+                Haptics.NotificationFeedbackType.Warning
+              ))}>
           <FontAwesome6 name="trash-can" size={20} color="#333" />
         </TouchableOpacity>
 
@@ -210,7 +200,8 @@ export default function EditTaskScreen() {
         <TouchableOpacity style={[styles.button, {borderWidth: 1,  borderColor: '#426f80' }]} onPress={handleCancel}>
           <Text style={{color: '#375a67'}}>Peruuta</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.button, {backgroundColor: '#426f80'}]} onPress={handleUpdate}>
+        <TouchableOpacity style={[styles.button, {backgroundColor: '#426f80'}]} onPress={() => (handleUpdate(), Haptics.notificationAsync(
+                Haptics.NotificationFeedbackType.Success))}>
           <Text style={{color: 'white'}}>Tallenna</Text>
         </TouchableOpacity>
       </View>
