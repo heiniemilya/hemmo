@@ -13,6 +13,7 @@ const db = getDatabase(app);
 ///////////// Tehtäväkortti /////////////
 const TaskCard = ({ item }: { item: Task }) => {
   const due = getDueInfo(item.nextDueDate);
+  const [isCompletedVisual, setIsCompletedVisual] = useState(false); // Tila värin vaihtamiseksi valmiiksi merkatessa
 
   // Tehtävän merkkaaminen valmiiksi
   const handleMarkDone = (task: Task) => {
@@ -27,11 +28,16 @@ const TaskCard = ({ item }: { item: Task }) => {
       {
         text: 'OK',
         onPress: () => {
-          update(ref(db, `/tasks/${task.id}`), {
+          setIsCompletedVisual(true); // Muutetaan kortti heti vihreäksi
+          // Odotetaan hetki ennen tietokantapäivitystä
+          setTimeout(() => {
+            update(ref(db, `/tasks/${task.id}`), {
             lastDoneDate: updatedTask.lastDoneDate,
             nextDueDate: updatedTask.nextDueDate,
             isDone: updatedTask.isDone,
           });
+          setIsCompletedVisual(false);
+          }, 1000);
         }
       }
     ])
@@ -44,30 +50,38 @@ const TaskCard = ({ item }: { item: Task }) => {
     navigation.navigate('Muokkaa tehtävää', { task , from: 'Home'}); // vie mukanaan muokattavan tehtävän tiedot ja miltä sivulta siirrytään
   }
 
+  // Vihreä väri kun tehtävä valmistuu / normaali eräpäivän väri
+  const currentTopBg = isCompletedVisual ? '#317849' : due.topRowBackgroundColor;
+  const currentCardBg = isCompletedVisual ? '#abd7b4' : due.cardBackgroundColor;
+  const currentTextLight = isCompletedVisual ? '#ddf4e1' : due.textLight;
+  const currentTextDark= isCompletedVisual ? '#325639' : due.textDark;
+
   return (
   <View style={[styles.card, { backgroundColor: due.cardBackgroundColor }]}>
-    <View style={[styles.topRow, { backgroundColor: due.topRowBackgroundColor }]}>
+    <View style={[styles.topRow, { backgroundColor: currentTopBg }]}>
       {/* Ylärivi: Kategoria ja deadline */}
       <View>
-        <Text style={[styles.categoryText, { color: due.textLight}]}>
+        <Text style={[styles.categoryText, { color: currentTextLight}]}>
           {item.category.toUpperCase()}
         </Text>
       </View>
       <View>
-        <Text style={[styles.dueText, { color: due.textLight }]}>{due.label}</Text>
+        <Text style={[styles.dueText, { color: currentTextLight }]}>
+          {isCompletedVisual ? 'Valmis!' : due.label}
+        </Text>
       </View>
     </View>
-    <View style={[styles.bottomRow, { backgroundColor: due.cardBackgroundColor }]}>
+    <View style={[styles.bottomRow, { backgroundColor: currentCardBg }]}>
       {/* Alarivi: Tehtävän nimi ja ikonit */}
       <View style={styles.bottomRow}>
-        <Text style={[styles.title, { color: due.textDark }]}>{item.title}</Text>
+        <Text style={[styles.title, { color: currentTextDark }]}>{item.title}</Text>
         <TouchableOpacity style={[styles.iconButton, { borderLeftColor: due.borderColor }]} onPress={() => handleEdit(item)}>
-          <FontAwesome6 name="gear" size={20} color={due.textDark} padding={4} />
+          <FontAwesome6 name="gear" size={20} color={currentTextDark} padding={4} />
         </TouchableOpacity>
         <TouchableOpacity style={[styles.iconButton, { borderLeftColor: due.borderColor }]} onPress={() => (handleMarkDone(item), Haptics.notificationAsync(
                 Haptics.NotificationFeedbackType.Warning
               ))}>
-          <FontAwesome name="check" size={28} color={due.textDark} />
+          <FontAwesome name="check" size={28} color={currentTextDark} />
         </TouchableOpacity>
       </View>
     </View>
