@@ -5,6 +5,7 @@ import { getDatabase, ref, push } from 'firebase/database';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { TimeUnit, TimeUnits, toIntervalDays } from '../utils/taskUtils';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { getSuggestedTask } from '../utils/taskSuggestionUtils';
 
 const db = getDatabase(app);
 
@@ -21,6 +22,15 @@ export default function AddTaskScreen() {
   const [isRepeating, setIsRepeating] = useState(true);
   const [intervalNum, setIntervalNum] = useState('1'); // Syötettävä numero
   const [timeUnit, setTimeUnit] = useState<TimeUnit>('days');
+  const [isLoadingIdea, setIsLoadingIdea] = useState(false);
+
+  ////////// Ehdotuksen haku REST APIsta ////////////
+  const handleSuggestTask = async () => {
+    setIsLoadingIdea(true);
+    const suggestion = await getSuggestedTask();
+    setTitle(suggestion);
+    setIsLoadingIdea(false);
+  };
 
   ////////// Tehtävän tallennus ////////////
   const handleSave = () => {
@@ -89,13 +99,20 @@ export default function AddTaskScreen() {
     // Lomake
     <View style={styles.container}>
 
-      {/* Tehtävä */}
-      <Text style={styles.label}>Tehtävän nimi *</Text>
+      {/* Tehtävä ja ehdotusnappi */}
+      <View style={styles.titleHeaderRow}>
+        <Text style={[styles.label, { marginBottom: 0 }]}>Tehtävän nimi *</Text>
+        <TouchableOpacity onPress={handleSuggestTask} disabled={isLoadingIdea}>
+          <Text style={styles.suggestText}>
+            {isLoadingIdea ? 'Haetaan ideaa...' : '✨ Ehdota tehtävää'}
+          </Text>
+        </TouchableOpacity>
+      </View>
       <TextInput
         style={styles.input}
         placeholder="Esim. imurointi"
         value={title}
-        onChangeText={text => setTitle(text) }
+        onChangeText={text => setTitle(text)}
       />
 
       {/* Kohde */}
@@ -191,6 +208,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#f2f3f7',
     paddingHorizontal: 10,
     paddingVertical: 20,
+  },
+  titleHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  suggestText: {
+    fontSize: 13,
+    fontWeight: 'bold',
+    color: '#426f80',
   },
   label: {
     fontSize: 14,
