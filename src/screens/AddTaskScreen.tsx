@@ -67,7 +67,7 @@ export default function AddTaskScreen() {
     Alert.alert('Valmis', 'Tehtävä lisätty', [
       {
         text: 'OK',
-        onPress: () =>navigation.navigate('Tasks'),
+        onPress: () =>navigation.navigate(from || 'Home'),
       },
     ]);
   }
