@@ -143,11 +143,17 @@ export default function EditTaskScreen() {
         <DateTimePicker
           value={nextDueDate}
           mode="date"
-          display="default"
+          display={Platform.OS === 'ios' ? 'inline' : 'default'}
           onValueChange={(event, selectedDate) => {
-            setShowPicker(Platform.OS === 'ios');
+            // Suljetaan valitsin valinnan jälkeen (tai pidetään auki iOS:llä jos käyttäjä selaa kuukausia)
+            if (Platform.OS === 'android') {
+              setShowPicker(false);
+            }
             if (selectedDate) {
               setNextDueDate(selectedDate);
+              if (Platform.OS === 'ios') {
+                setShowPicker(false); // Sulkee kalenterin heti kun päivä on valittu
+              }
             }
           }}
           onDismiss={() => setShowPicker(false)}
