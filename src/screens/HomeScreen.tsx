@@ -137,6 +137,7 @@ export default function HomeScreen() {
     <View style={styles.container}>
       <SectionList
         sections={sections}
+        stickySectionHeadersEnabled={false}
         keyExtractor={item => item.id}
         renderItem={({ item }) => <TaskCard item={item} />}
         renderSectionHeader={({ section: { title } }) => (
