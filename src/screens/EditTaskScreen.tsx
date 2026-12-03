@@ -249,6 +249,13 @@ const styles = StyleSheet.create({
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    ...Platform.select({
+      ios: {
+        gap: 12,
+        marginTop: 20,
+        marginBottom: 20,
+      }
+    }), 
   },
   unitRow: {
     flexDirection: 'row',
