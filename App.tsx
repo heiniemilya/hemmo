@@ -7,7 +7,7 @@ import HomeScreen from './src/screens/HomeScreen';
 import HouseholdScreen from './src/screens/HouseholdScreen';
 import AddTaskScreen from './src/screens/AddTaskScreen';
 import EditTaskScreen from './src/screens/EditTaskScreen';
-import { TouchableOpacity } from 'react-native';
+import { TouchableOpacity, Platform} from 'react-native';
 
 export default function App() {
 
@@ -49,6 +49,10 @@ export default function App() {
         options={({ navigation, route }) => ({
           title: 'Ajankohtaista',
           tabBarShowLabel: false,
+          headerStyle: Platform.select({
+            ios: { height: 120 }, // iOS korkeampi että Lisää tehtävä -nappi mahtuu
+            android: undefined, // Androidin oletuskorkeus
+          }),
           tabBarIcon: ({ color }) =>  <FontAwesome6 name={'calendar-check'} size={21} color={color} />,
           headerRight: () => (
              <TouchableOpacity 
@@ -66,6 +70,10 @@ export default function App() {
         options={({ navigation, route }) => ({
           title: 'Tehtävät',
           tabBarShowLabel: false,
+          headerStyle: Platform.select({
+            ios: { height: 120 }, // iOS korkeampi että Lisää tehtävä -nappi mahtuu
+            android: undefined, // Androidin oletuskorkeus
+          }),
           tabBarIcon: ({ color }) =>  <FontAwesome6 name={'list'} size={20} color={color} />,
           headerRight: () => (
              <TouchableOpacity 
@@ -83,6 +91,10 @@ export default function App() {
         options={{ 
           title: 'Osallistujat',
           tabBarShowLabel: false,
+          headerStyle: Platform.select({
+            ios: { height: 120 }, // iOS korkeampi että Lisää tehtävä -nappi mahtuu
+            android: undefined, // Androidin oletuskorkeus
+          }),
           tabBarIcon: ({ color }) =>  <FontAwesome6 name={'user-group'} size={17} color={color} />
         }} 
       />
@@ -91,6 +103,10 @@ export default function App() {
         component={AddTaskScreen}
         options={{
           tabBarItemStyle: { display: 'none' }, // Piilota
+          headerStyle: Platform.select({
+            ios: { height: 120 }, // iOS korkeampi että Lisää tehtävä -nappi mahtuu
+            android: undefined, // Androidin oletuskorkeus
+          }),
         }}
       />
       <Tab.Screen
@@ -98,6 +114,10 @@ export default function App() {
         component={EditTaskScreen}
         options={{
           tabBarItemStyle: { display: 'none' }, // Piilota
+          headerStyle: Platform.select({
+            ios: { height: 120 }, // iOS korkeampi että Lisää tehtävä -nappi mahtuu
+            android: undefined, // Androidin oletuskorkeus
+          }),
         }}
       />
       </Tab.Navigator>
