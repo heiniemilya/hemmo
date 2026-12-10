@@ -89,7 +89,15 @@ export default function EditTaskScreen() {
 
   /////// Tehtävän poistaminen ////////
   const handleDelete = () => {
-     // Poistamisen varmistus
+    // Poistamisen varmistus web
+    if (Platform.OS === 'web') {
+      if (window.confirm('Oletko varma, että haluat poistaa tehtävän?')) {
+        remove(ref(db, `/tasks/${task.id}`));
+        navigation.navigate(from || 'Home');
+      }
+      return;
+    }
+    // Poistamisen varmistus mobiili
     Alert.alert('Poista tehtävä', 'Oletko varma?', [
         {
           text: 'Peruuta',
@@ -133,31 +141,54 @@ export default function EditTaskScreen() {
 
       {/* Päivämäärä */}
       <Text style={styles.label}>Seuraava eräpäivä *</Text>
-      <TouchableOpacity style={styles.dateButton} onPress={() => setShowPicker(true)}>
-        <Text style={styles.dateButtonText}>
-          {nextDueDate.toLocaleDateString('fi-FI')}
-        </Text>
-      </TouchableOpacity>
-      {/* Kalenteri */}
-      {showPicker && (
-        <DateTimePicker
-          value={nextDueDate}
-          mode="date"
-          display={Platform.OS === 'ios' ? 'inline' : 'default'}
-          onValueChange={(event, selectedDate) => {
-            // Suljetaan valitsin valinnan jälkeen (tai pidetään auki iOS:llä jos käyttäjä selaa kuukausia)
-            if (Platform.OS === 'android') {
-              setShowPicker(false);
-            }
-            if (selectedDate) {
-              setNextDueDate(selectedDate);
-              if (Platform.OS === 'ios') {
-                setShowPicker(false); // Sulkee kalenterin heti kun päivä on valittu
-              }
+      {/* Kalenteri web */}
+      {Platform.OS === 'web' ? (
+        <input
+          type="date"
+          value={nextDueDate.toISOString().split('T')[0]}
+          onChange={(e) => {
+            if (e.target.value) {
+              setNextDueDate(new Date(e.target.value));
             }
           }}
-          onDismiss={() => setShowPicker(false)}
+          style={{
+            height: 40,
+            borderRadius: 8,
+            border: '1px solid #ccc',
+            padding: '0 12px',
+            fontSize: 15,
+            marginBottom: 10,
+            backgroundColor: '#fff',
+          }}
         />
+      ) : (
+        <>
+          {/* Kalenteri mobiili */}
+          <TouchableOpacity style={styles.dateButton} onPress={() => setShowPicker(true)}>
+            <Text style={styles.dateButtonText}>
+              {nextDueDate.toLocaleDateString('fi-FI')}
+            </Text>
+          </TouchableOpacity>
+          {showPicker && (
+            <DateTimePicker
+              value={nextDueDate}
+              mode="date"
+              display={Platform.OS === 'ios' ? 'inline' : 'default'}
+              onValueChange={(event, selectedDate) => {
+                if (Platform.OS === 'android') {
+                  setShowPicker(false);
+                }
+                if (selectedDate) {
+                  setNextDueDate(selectedDate);
+                  if (Platform.OS === 'ios') {
+                    setShowPicker(false);
+                  }
+                }
+              }}
+              onDismiss={() => setShowPicker(false)}
+            />
+          )}
+        </>
       )}
 
       {/* Toistuvuus */}
