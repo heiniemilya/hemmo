@@ -86,17 +86,15 @@ const TaskCard = ({ item }: { item: Task }) => {
     </View>
     <View style={[styles.bottomRow, { backgroundColor: currentCardBg }]}>
       {/* Alarivi: Tehtävän nimi ja ikonit */}
-      <View style={styles.bottomRow}>
-        <Text style={[styles.title, { color: currentTextDark }]}>{item.title}</Text>
-        <TouchableOpacity style={[styles.iconButton, { borderLeftColor: currentBorderColor }]} onPress={() => handleEdit(item)}>
-          <FontAwesome6 name="gear" size={20} color={currentTextDark} padding={4} />
-        </TouchableOpacity>
-        <TouchableOpacity style={[styles.iconButton, { borderLeftColor: currentBorderColor }]} onPress={() => (handleMarkDone(item), Haptics.notificationAsync(
-                Haptics.NotificationFeedbackType.Warning
-              ))}>
-          <FontAwesome name="check" size={28} color={currentTextDark} />
-        </TouchableOpacity>
-      </View>
+      <Text style={[styles.title, { color: currentTextDark }]}>{item.title}</Text>
+      <TouchableOpacity style={[styles.iconButton, { borderLeftColor: currentBorderColor }]} onPress={() => handleEdit(item)}>
+        <FontAwesome6 name="gear" size={20} color={currentTextDark} padding={4} />
+      </TouchableOpacity>
+      <TouchableOpacity style={[styles.iconButton, { borderLeftColor: currentBorderColor }]} onPress={() => (handleMarkDone(item), Haptics.notificationAsync(
+              Haptics.NotificationFeedbackType.Warning
+            ))}>
+        <FontAwesome name="check" size={28} color={currentTextDark} />
+      </TouchableOpacity>
     </View>
   </View>
   );
@@ -202,6 +200,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 1,
     padding:10,
     opacity: 0.9,
+    flexShrink: 0,
   },
   bottomRow: {
     flexDirection: 'row',
@@ -209,12 +208,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderBottomEndRadius: 8,
     borderBottomStartRadius: 8,
+    width: '100%',
   },
   title: {
     paddingHorizontal: 10,
     fontSize: 21,
     fontWeight: 'bold',
     flex: 1,
+    minWidth: 0,
+    marginRight: 8,
   },
 
 });
