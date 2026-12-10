@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View, SectionList, TouchableOpacity, Alert} from 'react-native';
+import { StyleSheet, Text, View, SectionList, TouchableOpacity, Alert, Platform} from 'react-native';
 import { Task } from '../types/task';
 import { FontAwesome, FontAwesome6} from '@expo/vector-icons';
 import { getDueInfo, markTaskAsDone } from '../utils/taskUtils';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, } from 'react';
 import { getDatabase, onValue, ref, update } from 'firebase/database';
 import { app } from '../../firebaseConfig';
 import { useNavigation } from '@react-navigation/native';
@@ -20,28 +20,38 @@ const TaskCard = ({ item }: { item: Task }) => {
   const handleMarkDone = (task: Task) => {
     const updatedTask = markTaskAsDone(task);
 
-    // Päivitetään nextDueDate ja lisätään lastDoneDate ja isDone
+    const confirmDone = () => {
+      setIsCompletedVisual(true); // Muutetaan kortti heti vihreäksi
+      setTimeout(() => {
+        // Päivitetään nextDueDate ja lisätään lastDoneDate ja isDone
+        update(ref(db, `/tasks/${task.id}`), {
+          lastDoneDate: updatedTask.lastDoneDate,
+          nextDueDate: updatedTask.nextDueDate,
+          isDone: updatedTask.isDone,
+        });
+        setIsCompletedVisual(false);
+      }, 1000); // Odotetaan hetki ennen tietokantapäivitystä
+    };
+
+    // Varmistus web
+    if (Platform.OS === 'web') {
+      if (window.confirm('Merkitse tehtävä valmiiksi?')) {
+        confirmDone();
+      }
+      return;
+    }
+
+    // Varmistus mobiili
     Alert.alert('Merkitse tehtävä valmiiksi', 'Oletko varma?', [
       {
         text: 'Peruuta',
-        style: 'cancel'
+        style: 'cancel',
       },
       {
         text: 'OK',
-        onPress: () => {
-          setIsCompletedVisual(true); // Muutetaan kortti heti vihreäksi
-          // Odotetaan hetki ennen tietokantapäivitystä
-          setTimeout(() => {
-            update(ref(db, `/tasks/${task.id}`), {
-            lastDoneDate: updatedTask.lastDoneDate,
-            nextDueDate: updatedTask.nextDueDate,
-            isDone: updatedTask.isDone,
-          });
-          setIsCompletedVisual(false);
-          }, 1000);
-        }
-      }
-    ])
+        onPress: confirmDone,
+      },
+    ]);
   };
 
   // Tehtävän muokkaaminen
@@ -55,7 +65,9 @@ const TaskCard = ({ item }: { item: Task }) => {
   const currentTopBg = isCompletedVisual ? '#317849' : due.topRowBackgroundColor;
   const currentCardBg = isCompletedVisual ? '#abd7b4' : due.cardBackgroundColor;
   const currentTextLight = isCompletedVisual ? '#ddf4e1' : due.textLight;
-  const currentTextDark= isCompletedVisual ? '#325639' : due.textDark;
+  const currentTextDark = isCompletedVisual ? '#325639' : due.textDark;
+  const currentBorderColor = isCompletedVisual ? '#7ab488' : due.borderColor;
+  
 
   return (
   <View style={[styles.card, { backgroundColor: due.cardBackgroundColor }]}>
@@ -76,10 +88,10 @@ const TaskCard = ({ item }: { item: Task }) => {
       {/* Alarivi: Tehtävän nimi ja ikonit */}
       <View style={styles.bottomRow}>
         <Text style={[styles.title, { color: currentTextDark }]}>{item.title}</Text>
-        <TouchableOpacity style={[styles.iconButton, { borderLeftColor: due.borderColor }]} onPress={() => handleEdit(item)}>
+        <TouchableOpacity style={[styles.iconButton, { borderLeftColor: currentBorderColor }]} onPress={() => handleEdit(item)}>
           <FontAwesome6 name="gear" size={20} color={currentTextDark} padding={4} />
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.iconButton, { borderLeftColor: due.borderColor }]} onPress={() => (handleMarkDone(item), Haptics.notificationAsync(
+        <TouchableOpacity style={[styles.iconButton, { borderLeftColor: currentBorderColor }]} onPress={() => (handleMarkDone(item), Haptics.notificationAsync(
                 Haptics.NotificationFeedbackType.Warning
               ))}>
           <FontAwesome name="check" size={28} color={currentTextDark} />
