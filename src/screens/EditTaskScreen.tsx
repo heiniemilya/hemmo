@@ -156,9 +156,10 @@ export default function EditTaskScreen() {
             borderRadius: 8,
             border: '1px solid #ccc',
             padding: '0 12px',
-            fontSize: 15,
+            fontSize: 14,
             marginBottom: 10,
             backgroundColor: '#fff',
+            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
           }}
         />
       ) : (
@@ -291,7 +292,12 @@ const styles = StyleSheet.create({
         gap: 12,
         marginTop: 20,
         marginBottom: 20,
-      }
+      },
+      web: {
+        gap: 12,
+        marginTop: 20,
+        marginBottom: 20,
+      },
     }), 
   },
   unitRow: {
