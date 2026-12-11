@@ -144,6 +144,8 @@ const styles = StyleSheet.create({
   intervalBadge: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 66,
     gap: 5,
     backgroundColor: 'rgba(86, 128, 145, 0.14)',
     paddingHorizontal: 8,
