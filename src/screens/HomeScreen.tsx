@@ -201,6 +201,8 @@ const styles = StyleSheet.create({
     padding:10,
     opacity: 0.9,
     flexShrink: 0,
+    alignSelf: 'stretch',
+    justifyContent: 'center',
   },
   bottomRow: {
     flexDirection: 'row',

@@ -13,6 +13,16 @@ export default function App() {
 
   const Tab = createBottomTabNavigator();
 
+  if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    const style = document.createElement('style');
+    style.textContent = `
+      div[dir="auto"] {
+        zoom: 0.85;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   return (
         
     <NavigationContainer>

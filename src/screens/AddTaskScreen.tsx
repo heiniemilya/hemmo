@@ -146,9 +146,10 @@ export default function AddTaskScreen() {
             borderRadius: 8,
             border: '1px solid #ccc',
             padding: '0 12px',
-            fontSize: 15,
+            fontSize: 14,
             marginBottom: 10,
             backgroundColor: '#fff',
+            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
           }}
         />
       ) : (
@@ -245,8 +246,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 6,
   },
-  suggestText: {
-    fontSize: 13,
+ suggestText: {
+    fontSize: Platform.OS === 'web' ? 15 : 13,
     fontWeight: 'bold',
     color: '#426f80',
   },
@@ -287,7 +288,12 @@ const styles = StyleSheet.create({
         gap: 12,
         marginTop: 20,
         marginBottom: 20,
-      }
+      },
+      web: {
+        gap: 12,
+        marginTop: 20,
+        marginBottom: 20,
+      },
     }), 
   },
   unitRow: {
