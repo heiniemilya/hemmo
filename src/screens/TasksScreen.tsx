@@ -1,37 +1,41 @@
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View, } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { getDatabase, ref, onValue } from 'firebase/database';
 import { app } from '../../firebaseConfig';
 import { useState, useEffect } from 'react';
 import { Task } from '../types/task';
 import { useNavigation } from '@react-navigation/native';
+import { FontAwesome6 } from '@expo/vector-icons';
 
 const db = getDatabase(app);
 
 // Kategorioiden taustavärit
 const CARD_COLORS = [
-  '#588ca4', '#7ca1b5', '#617fab',  '#5b90c2', '#89accc',
+  '#568091', '#6b94a6', '#617fab', '#5b90c2', '#7a9eb5',
 ];
 
 ///////////// Tehtäväkortti /////////////
 const TaskCard = ({ item }: { item: Task }) => {
-
-  // Tehtävän muokkaaminen
   const navigation = useNavigation<any>();
+
   const handleEdit = (task: Task) => {
-    // Navigointi EditTaskScreenille 
-    navigation.navigate('Muokkaa tehtävää', { task , from: 'Tasks'}); // vie mukanaan muokattavan tehtävän tiedot ja miltä sivulta siirrytään
-  }
+    navigation.navigate('Muokkaa tehtävää', { task, from: 'Tasks' });
+  };
 
   return (
-     <TouchableOpacity onPress={() => handleEdit(item)}>
-      <View style={styles.card}>
-        {/* Tehtävän nimi ja toistumisväli */}
-        <Text style={[styles.title, styles.cardText]}>
-          {item.title}
-        </Text>
-        <Text style={[styles.cardText]}>
-          {item.intervalDays === 0 ? 'Ei toistu' : `${item.intervalDays} pv välein`}
-        </Text> 
+    <TouchableOpacity
+      style={styles.card}
+      onPress={() => handleEdit(item)}
+      activeOpacity={0.75}
+    >
+      <Text style={styles.title}>{item.title}</Text>
+
+      <View style={styles.rightSide}>
+        <View style={styles.intervalBadge}>
+          <FontAwesome6 name="rotate" size={11} color="#426f80" />
+          <Text style={styles.intervalText}>
+            {item.intervalDays === 0 ? 'Ei toistu' : `${item.intervalDays} pv`}
+          </Text>
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -39,92 +43,116 @@ const TaskCard = ({ item }: { item: Task }) => {
 
 /////////// Pääkomponentti /////////////
 export default function TasksScreen() {
-
   const [tasks, setTasks] = useState<Task[]>([]);
 
-  // haetaan tehtävät tietokannasta
   useEffect(() => {
     onValue(ref(db, '/tasks'), (snapshot) => {
       const data = snapshot.val();
       if (data) {
-        //setTasks(Object.values(data) as Task[]);
-        setTasks(Object.entries(data).map(([key, value]) => ({ id: key , ...(value as object), })) as Task[]);
+        setTasks(
+          Object.entries(data).map(([key, value]) => ({
+            id: key,
+            ...(value as object),
+          })) as Task[]
+        );
       } else {
         setTasks([]);
       }
-    })
+    });
   }, []);
 
-  // Luodaan SectionList-osiot 
-  // 1. Haetaan kaikki eri kategoriat ilman tuplia
-  const categories = [...new Set(tasks.map(task => task.category))];
+  const categories = [...new Set(tasks.map((task) => task.category))];
 
-  // 2. Muodostetaan SectionListin rakenne
-  const sections = categories.map(category => ({
+  const sections = categories.map((category) => ({
     title: category,
-    data: tasks.filter(task => task.category === category),
+    data: tasks.filter((task) => task.category === category),
   }));
 
   return (
-    <View style={styles.container}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 20}}>
-        {sections.map((section, index) => (
-          <View key={section.title} >
-            <Text style={styles.sectionHeader}>{section.title}</Text>
-            <View 
-              style={[
-                styles.sectionCard, 
-                { backgroundColor: CARD_COLORS[index % CARD_COLORS.length] } // Kategorioiden värit 
-              ]}
-            >
-              {section.data.map(item => (
-                <TaskCard key={item.id} item={item} />
-              ))}
-            </View>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+    >
+      {sections.map((section, index) => (
+        <View key={section.title} style={styles.sectionWrapper}>
+          <Text style={styles.sectionHeader}>{section.title}</Text>
+          <View
+            style={[
+              styles.sectionCard,
+              { backgroundColor: CARD_COLORS[index % CARD_COLORS.length] },
+            ]}
+          >
+            {section.data.map((item) => (
+              <TaskCard key={item.id} item={item} />
+            ))}
           </View>
-        ))}
-      </ScrollView>
-    </View>
+        </View>
+      ))}
+    </ScrollView>
   );
 }
 
-////////// Tyyylit //////////////
+////////// Tyylit //////////////
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f2f3f7',
-    paddingHorizontal: 10,
+    backgroundColor: '#f2f2f8',
+  },
+  contentContainer: {
+    paddingHorizontal: 12,
+    paddingTop: 18,
+    paddingBottom: 100,
+  },
+  sectionWrapper: {
+    marginBottom: 18,
   },
   sectionHeader: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: 'bold',
-    marginTop: 18,
-    marginBottom: 4,
-    paddingLeft: 3,
-    color: '#6e858e',
+    marginBottom: 6,
+    paddingLeft: 4,
+    color: '#568091',
     textTransform: 'uppercase',
+    letterSpacing: 0.8,
   },
-  sectionCard:{
-    borderRadius: 8,
-    paddingHorizontal: 6,    
-    paddingVertical: 6,
-    gap: 6,
+  sectionCard: {
+    borderRadius: 12,
+    padding: 8,
+    gap: 8,
   },
   card: {
-    borderRadius: 8,
-    paddingHorizontal: 10,    
-    paddingVertical: 8,
+    borderRadius: 9,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#ffffff89',
-  },
-  cardText: {
-     color: '#274b5f',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
   },
   title: {
-    fontSize: 21,
-    fontWeight: 'bold',
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#234754',
     flex: 1,
+    paddingRight: 10,
+  },
+  rightSide: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  intervalBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(86, 128, 145, 0.14)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  intervalText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#325a6a',
   },
 });
