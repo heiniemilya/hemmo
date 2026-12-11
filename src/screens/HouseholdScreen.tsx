@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f2f2f8',
   },
   contentContainer: {
-    padding: 10,
+    padding: 12,
     paddingBottom: 20, 
   },
   headerCard: {
@@ -206,14 +206,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 6,
   },
   sectionTitle: {
-    fontSize: 15,
-    fontWeight: 'bold',
     marginLeft: 3,
-    color: '#6e858e',
+    fontSize: 13,
+    fontWeight: 'bold',
+    color: '#568091',
     textTransform: 'uppercase',
+    letterSpacing: 0.8,
   },
   sectionPeriod: {
     fontSize: 12,

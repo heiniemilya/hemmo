@@ -164,15 +164,17 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f2f3f7',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
   },
   sectionHeader: {
-    fontSize: 15,
-    fontWeight: 'bold',
     marginTop: 18,
     marginLeft: 3,
-    color: '#6e858e',
+    fontSize: 13,
+    marginBottom: 2,
+    fontWeight: 'bold',
+    color: '#568091',
     textTransform: 'uppercase',
+    letterSpacing: 0.8,
   },
   card: {
     borderRadius: 8,
