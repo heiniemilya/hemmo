@@ -1,18 +1,22 @@
-## Käytetyt teknologiat
+# Hemmo
 
-Sovellus on toteutettu **React Native**- ja **Expo**-alustoilla käyttäen **TypeScriptiä**.
+Mobiilisovellus kotitalouden askareiden aikatauluttamiseen, hallintaan ja seuraamiseen. Sovellus auttaa pitämään kodin tehtävät järjestyksessä toistuvuusvälien ja ajastettujen muistutusten avulla.
 
-**Tiedonhallinta ja taustapalvelut**
-* **Firebase:** Tehtävien tallennus sekä hallinta.
-* **REST API -rajapinnat (`fetch`):** Satunnaisten kotityöideoiden haku **Bored API** -rajapinnasta ja automaattinen suomennos **MyMemory**-käännösrajapinnan kautta.
+## Live-demo
+Sovellus on testattavissa osoitteessa: https://hemmo-eta.vercel.app/
 
-**Käyttöliittymä ja navigointi**
-* **Expo Router:** Sovelluksen näkymien ja reitityksen hallinta.
-* **@expo/vector-icons:** Käyttöliittymän ikonit ja kuvakkeet.
-* **SectionList:** Tehtävien ryhmittely ja listaus tilan sekä eräpäivän mukaan.
-* **Expo Linear Gradient:** Hienovarainen liukuväri navigointipalkeissa.
-* **@react-native-community/datetimepicker:** Päivämäärän valitsin tehtävien aikatauluttamiseen.
+## Keskeiset ominaisuudet
 
-**Laitteen ominaisuudet**
-* **Expo Notifications:** Paikalliset ajastetut muistutukset erääntyvistä tehtävistä.
-* **Expo Haptics:** Värinäpalaute käyttäjän toiminnoille.
+- **Tehtävien hallinta:** Luo, muokkaa ja ajasta kertaluontoisia tai toistuvia kotitöitä kategorioittain.
+- **Älykäs listaus ja muistutukset:** Tehtävät ryhmittyvät automaattisesti eräpäivän ja tilan mukaan, ja sovellus lähettää paikallisia muistutuksia erääntyvistä askareista.
+- **Kotityöideat:** Hae satunnaisia, automaattisesti suomennettuja tehtäväehdotuksia yhdellä napautuksella, kun tekeminen loppuu kesken.
+- **Kotitalousnäkymä (UI-esikatselu):** Näkymä kotitalouden tiedoille, kutsuavaimelle ja jäsenten pistetilastoille (taustatoiminnallisuus kehitteillä).
+
+## Teknologiat ja arkkitehtuuri
+
+- **Sovelluskehys:** React Native, Expo & TypeScript
+- **Navigointi:** Expo Router
+- **Taustapalvelut ja tietokanta:** Firebase Realtime Database
+- **Rajapinnat:** Bored API (tehtäväideat) ja MyMemory API (automaattinen suomennos)
+- **Laitteen ominaisuudet:** Expo Notifications (ajastetut muistutukset) ja Expo Haptics (haptinen palaute)
+- **Julkaisu:** Vercel
